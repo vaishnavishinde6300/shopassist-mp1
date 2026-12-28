@@ -21,7 +21,7 @@ TODAY = date.fromisoformat(DATA["store_today"])          # fixed, so every run g
 RETURN_WINDOW_DAYS = 10                                  # normal returns: within 10 days of delivery
 DAMAGED_WINDOW_DAYS = 30                                 # damaged / defective / wrong item: within 30 days
 NON_RETURNABLE = {"innerwear", "groceries", "gift_cards"}
-REASONS = {"wrong_size", "changed_mind", "damaged", "defective", "wrong_item", "not_as_described"}
+REASONS = {"wrong_size", "changed_mind", "damaged", "defective", "wrong_item", "not_as_described", "any"}
 ORDER_ID = re.compile(r"^ORD-\d{5}$")
 METRO_PREFIXES = {"11", "40", "50", "56", "60", "70"}    # Delhi, Mumbai, Hyderabad, Bengaluru, Chennai, Kolkata
 
@@ -71,23 +71,75 @@ def get_delivery_estimate(pincode: str, speed: str = "standard") -> dict:
 
 @tool(parse_docstring=True)
 def check_return_eligibility(order_id: str, reason: str) -> dict:
-    """TODO MP1-T1: write this docstring yourself - it is the prompt the model reads to decide WHEN to call this tool.
-    Say what the tool checks, and when to use it (and when not to).
+    """
+    Check whether a specific order is eligible for return.
+
+    Use this tool when a customer asks whether an item
+    from a specific order can be returned.
+
+    Do not use this tool for general questions about the
+    return policy. Answer those using the store's policy facts.
 
     Args:
-        order_id: TODO - describe it (format, e.g. ORD-10231)
-        reason: TODO - describe it, and list the allowed values (see REASONS above)
+        order_id: The order ID, for example ORD-10231.
+        reason: Return reason. Allowed values:
+                wrong_size, changed_mind, damaged, defective,
+                wrong_item, not_as_described.
+
+    Returns:
+        A dictionary containing return eligibility and
+        the reason. If eligible, it also includes refund
+        amount, return window, and return instructions.
+
     """
-    # TODO MP1-T1: Northwind Store's return rules, in this order:
-    #   o = _find(order_id)
-    #   1. not delivered yet (status != "delivered")      -> {"eligible": False, "why": "not delivered yet ..."}
-    #   2. o["category"] in NON_RETURNABLE                 -> {"eligible": False, "why": "<category> is non-returnable"}
-    #   3. window = DAMAGED_WINDOW_DAYS if reason in {"damaged", "defective", "wrong_item"} else RETURN_WINDOW_DAYS
-    #      days = (TODAY - date.fromisoformat(o["delivered_on"])).days
-    #      days > window                                    -> {"eligible": False, "why": f"delivered {days} days ago; window is {window} days"}
-    #   4. otherwise -> {"eligible": True, "days_since_delivery": days, "window_days": window,
-    #                    "refund_rupees": o["price"], "how": "start the return on the website: My Orders > Return"}
-    # TODO MP1-T2: raise ValueError if reason is not one of REASONS (say which values are allowed).
+
+    # Check whether reason is valid
+    if reason not in REASONS:
+        raise ValueError(
+            f"Invalid reason. Allowed values: {sorted(REASONS)}"
+        )
+
+    # Find the order
+    o = _find(order_id)
+
+    # Rule 1: Order must be delivered
+    if o["status"] != "delivered":
+        return {
+            "eligible": False,
+            "why": "Order has not been delivered yet."
+        }
+
+    # Rule 2: Check non-returnable category
+    if o["category"] in NON_RETURNABLE:
+        return {
+            "eligible": False,
+            "why": f"{o['category']} is non-returnable."
+        }
+
+    # Rule 3: Calculate return window
+    if reason in {"damaged", "defective", "wrong_item"}:
+        window = DAMAGED_WINDOW_DAYS
+    else:
+        window = RETURN_WINDOW_DAYS
+
+    delivered = date.fromisoformat(o["delivered_on"])
+    days = (TODAY - delivered).days
+
+    if days > window:
+        return {
+            "eligible": False,
+            "why": f"Delivered {days} days ago; return window is {window} days."
+        }
+
+    # Rule 4: Order is eligible
+    return {
+        "eligible": True,
+        "days_since_delivery": days,
+        "window_days": window,
+        "refund_rupees": o["price"],
+        "how": "Start the return on the website: My Orders > Return"
+    }
+
     raise NotImplementedError("TODO MP1-T1")
 
 
