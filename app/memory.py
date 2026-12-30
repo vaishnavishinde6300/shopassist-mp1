@@ -4,13 +4,23 @@ Session 19 measured three strategies on a 17-turn conversation: send everything 
 window (flat cost, forgets early turns silently), and a summary (recovers recall, but costs an extra call and can
 summarise wrongly). Your server talks to many customers, so "send everything" is not an option.
 
-TODO MP1-T4: choose "window" or "summary" for ShopAssist, and set KEEP_TURNS. Justify both in
-experiments/mp1_report.md, section 3, with numbers from YOUR Session 19 report (experiments/s19_chat_memory.md in your
-work repo). You can override both without changing code:  MEMORY=window KEEP_TURNS=6  in .env or `docker run -e`.
+I selected window memory for ShopAssist with KEEP_TURNS=6.
+
+In Session 19, full-history memory successfully recalled the reference number at turn 17, 
+but its token cost increased from 712 to 1,976. Window memory used only 915 tokens at turn 17, 
+approximately 53.7% fewer tokens, but failed to recall the early reference number.
+
+I chose window memory because ShopAssist mainly handles short customer-support conversations involving orders, 
+deliveries and returns. Keeping recent conversation turns provides a better balance between token cost and 
+conversation context
 """
 import os
 
 from langchain_core.messages import HumanMessage, SystemMessage
+
+from dotenv import load_dotenv
+
+load_dotenv()
 
 STRATEGY = os.getenv("MEMORY") or "window"         # "window" or "summary"
 KEEP_TURNS = int(os.getenv("KEEP_TURNS") or 4)   # how many earlier turns (question + answer) the model sees

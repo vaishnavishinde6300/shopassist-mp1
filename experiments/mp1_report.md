@@ -4,7 +4,7 @@ Write every section in your own words. Each section needs at least a few real se
 starts with `TODO`. The checker reads this file, and at the demo you explain any section the instructor picks.
 
 ## 1. Me, and how I used AI
-TODO: your name and GitHub username. Then an honest AI-use log: which tool (ChatGPT, Copilot, Claude...), for which
+My name is Vaishnavi Shinde and for MP-1 shopassist i used Chatgpt
 task, and ONE suggestion you rejected or corrected, and why. Using AI is allowed; not understanding your own code
 is not. (Never paste your .env or a key into any AI tool.)
 
