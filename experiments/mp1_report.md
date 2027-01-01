@@ -1,7 +1,5 @@
 # Mini-Project 1 — report
 
-Write every section in your own words. Each section needs at least a few real sentences: replace every line that
-starts with `TODO`. The checker reads this file, and at the demo you explain any section the instructor picks.
 
 ## 1. Me, and how I used AI
 My name is Vaishnavi Shinde, and my GitHub username is vaishnavishinde6300. I used ChatGPT while working on my MP1 ShopAssist project. I used it to understand code, fix errors, learn about memory, tools, validation and prompt security. I did not just copy the code; I also ran commands and tested the application myself. One suggestion I corrected was environment variable loading. I learned that os.getenv() does not automatically read the .env file, so I added load_dotenv() to load my settings correctly.
@@ -16,8 +14,7 @@ I selected window memory with KEEP_TURNS=6. It reduced token usage from 1,976 to
 I used three tools: order status, delivery estimate and return eligibility. I added validation for order ID, pincode, delivery speed and return reason. Invalid inputs raise an error instead of processing incorrect information.
 
 ## 5. Defending the prompt
-TODO: summarise your Security rules section. Which of the four attacks came closest to working, and why? If any
-attack broke through, what did you change, and did it help?
+I added security rules to ShopAssist to prevent prompt injection, protect confidential information, and keep it focused on customer support. The prompt injection attack came closest to working, so I strengthened the rules, which helped improve security and prevent unwanted instructions.
 
 ## 6. Results
 golden: 9/10
